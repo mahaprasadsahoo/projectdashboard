@@ -1,0 +1,93 @@
+<div class="container py-1" ng-controller="DashboardLandingController">
+  <!-- <h4 class="mb-5 fw-bold text-center text-primary display-8">📊 Dashboard Overview</h4> -->
+
+  <div class="row g-4 justify-content-center">
+    <!-- Employees Card -->
+    <div class="col-md-6 col-xl-3">
+      <div class="glass-card border-0 shadow-lg position-relative">
+        <div class="card-body text-white">
+          <i class="bi bi-people-fill card-icon text-info"></i>
+          <h6 class="card-subtitle mb-1">Employees</h6>
+          <h3 class="fw-bold">{{ stats.employeeCount }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projects Card -->
+    <div class="col-md-6 col-xl-3">
+      <div class="glass-card border-0 shadow-lg position-relative">
+        <div class="card-body text-white">
+          <i class="bi bi-folder-fill card-icon text-success"></i>
+          <h6 class="card-subtitle mb-1">Projects</h6>
+          <h3 class="fw-bold">{{ stats.projectCount }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today's Reports -->
+    <div class="col-md-6 col-xl-3">
+      <div class="glass-card border-0 shadow-lg position-relative">
+        <div class="card-body text-white">
+          <i class="bi bi-journal-check card-icon text-warning"></i>
+          <h6 class="card-subtitle mb-1">Today’s Reports</h6>
+          <h3 class="fw-bold">{{ stats.todayReportsCount }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Others -->
+    <div class="col-md-6 col-xl-3">
+      <div class="glass-card border-0 shadow-lg position-relative">
+        <div class="card-body text-white">
+          <i class="bi bi-bar-chart-fill card-icon text-primary"></i>
+          <h6 class="card-subtitle mb-1">Other</h6>
+          <h3 class="fw-bold">{{ stats.otherCount }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .glass-card {
+    background: linear-gradient(145deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 7.25));
+    border-radius: 16px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 24px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    min-height: 150px;
+    color: white;
+    overflow: hidden;
+  }
+
+  .glass-card:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .glass-card .card-icon {
+    font-size: 2.5rem;
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    opacity: 0.2;
+    transition: opacity 0.3s ease;
+  }
+
+  .glass-card:hover .card-icon {
+    opacity: 0.35;
+  }
+
+  h6.card-subtitle {
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.25rem;
+    opacity: 0.9;
+  }
+
+  h3.fw-bold {
+    font-size: 2rem;
+  }
+</style>

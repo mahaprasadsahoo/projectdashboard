@@ -1,0 +1,107 @@
+       <style>
+         input, button {
+            margin: 2px;
+            padding: 2px;
+        }
+
+        /* Modal Styling */
+        .modal {
+            display: block;
+            position: fixed;
+            z-index: 999;
+            padding-top: 60px;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 400px;
+            border-radius: 8px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+    </style>
+<div ng-controller="ProjectsController as projCtrl">
+ <!--   <div class="container">
+  <div class="card shadow-sm p-4">
+    <h4 class="card-title mb-4">Project Management</h4> -->
+   
+<h1 class="mb-4">Project Management</h1>
+
+    <!-- Button to create new project -->
+    <button class="btn btn-primary mb-3" ng-if="isAdmin" ng-click="openModal()">+ New Project</button>
+
+    <!-- Project Table -->
+    <table class="table table-striped table-bordered">
+        <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Description</th>
+            <th>Create Date</th>
+            <th>Update Date</th>
+            <th>End Date</th>
+            <th ng-if="isAdmin">Actions</th>
+        </tr>
+        <tr ng-repeat="p in projects">
+            <td>{{p.projectcode}}</td>
+            <td>{{p.projectname}}</td>
+            <td>{{p.projectstatus}}</td>
+            <td>{{p.description}}</td>
+            <td>{{p.create_date | date}}</td>
+            <td>{{p.update_date | date}}</td>
+            <td>{{p.end_date | date}}</td>
+            <td ng-if="isAdmin">
+                <button class="btn btn-primary" ng-click="openModal(p)">View/Edit</button>
+                <button  class="btn btn-sm btn-danger" ng-click="deleteProject(p.id)">Delete</button>
+            </td>
+        </tr>
+    </table>
+
+    <!-- Modal Dialog -->
+    <div  class="modal" ng-show="showModal">
+        <div class="modal-content">
+            <span class="close" ng-click="closeModal()">&times;</span>
+            <h2>{{project.id ? 'Edit' : 'New'}} Project</h2>
+            <form ng-submit="saveProject()">
+            	<label>Project Code</label>
+                <input type="text" ng-model="project.projectcode" placeholder="Project Code" required /><br/>
+                <label>Project Name</label>
+                <input type="text" ng-model="project.projectname" placeholder="Project Name" required /><br/>
+                <label>Project Status</label>
+                <!-- <input type="text" ng-model="project.projectstatus" placeholder="Status" required /> -->
+                
+				<select ng-model="project.projectstatus" ng-options="status for status in statusOptions" required>
+				    <option value="" disabled selected>Select status</option>
+				</select><br/><br/>
+                <label>Project Description</label>
+                <input type="text" ng-model="project.description" placeholder="Description" /><br/>
+                <label>Create Date</label>
+                <input type="date" ng-model="project.create_date" /><br/>
+              <!--   <label>Update Date</label>
+                <input type="date" ng-model="project.update_date" /><br/> -->
+                <label>End Date</label>
+                <input type="date" ng-model="project.end_date" /><br/>
+                <button class="btn btn-primary" type="submit">Save</button>
+            </form>
+        </div>
+    </div>
+</div>

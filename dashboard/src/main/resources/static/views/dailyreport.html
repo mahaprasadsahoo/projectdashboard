@@ -1,0 +1,208 @@
+<div ng-controller="DailyReportController" class="container-fluid">
+
+  <!-- Page Title -->
+  <h4 class="card-title mb-4">EOD / BOD Reports</h4>
+
+  <!-- Toggle Button -->
+  <div class="mb-3 text-end">
+    <button class="btn btn-outline-primary"
+            ng-click="showReportForm = !showReportForm">
+      <i class="bi"
+         ng-class="showReportForm ? 'bi-dash-square' : 'bi-plus-square'"></i>
+      {{ showReportForm ? 'Hide Report Form' : 'Add New Report' }}
+    </button>
+  </div>
+
+  <!-- Report Form -->
+  <div class="collapse" ng-class="{ 'show': showReportForm }">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h5 class="mb-4">EOD / BOD Report Form</h5>
+
+        <form ng-submit="saveReport()">
+
+          <div class="row g-3">
+            <!-- Project -->
+            <div class="col-md-6">
+              <label class="form-label">Project</label>
+              <select class="form-select"
+                      ng-model="report.projectId"
+                      ng-options="p.id as (p.projectcode + ' - ' + p.projectname) for p in projects"
+                      ng-change="syncProjectFields()"
+                      required>
+                <option value="">Select Project</option>
+              </select>
+            </div>
+
+            <!-- Type -->
+            <div class="col-md-6">
+              <label class="form-label">Report Type</label>
+              <select class="form-select"
+                      ng-model="report.type"
+                      required>
+                <option value="">Select Type</option>
+                <option value="EOD">EOD (End of Day)</option>
+                <option value="BOD">BOD (Beginning of Day)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- EOD -->
+          <div class="mt-4" ng-if="report.type === 'EOD'">
+            <div class="mb-3">
+              <label class="form-label">Today's Progress</label>
+              <textarea class="form-control" rows="3"
+                        ng-model="report.todaysProgress"></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Risks & Issues</label>
+              <textarea class="form-control" rows="3"
+                        ng-model="report.risksAndIssues"></textarea>
+            </div>
+          </div>
+
+          <!-- BOD -->
+          <div class="mt-4" ng-if="report.type === 'BOD'">
+            <div class="mb-3">
+              <label class="form-label">Overall Progress Summary</label>
+              <textarea class="form-control" rows="3"
+                        ng-model="report.overallProgressSummary"></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Focus for the Day</label>
+              <textarea class="form-control" rows="3"
+                        ng-model="report.focusForTheDay"></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">What Will Be Next</label>
+              <textarea class="form-control" rows="3"
+                        ng-model="report.whatWillBeNext"></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Risks & Issues</label>
+              <textarea class="form-control" rows="3"
+                        ng-model="report.risksAndIssues"></textarea>
+            </div>
+          </div>
+
+          <div class="text-end mt-3">
+            <button type="submit" class="btn btn-success">
+              <i class="bi bi-save"></i> Save Report
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="mb-3">Filters</h5>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Report Type</label>
+          <select class="form-select"
+                  ng-model="reportFilter.type">
+            <option value="">All</option>
+            <option value="EOD">EOD</option>
+            <option value="BOD">BOD</option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Project</label>
+          <select class="form-select"
+                  ng-model="reportFilter.projectId">
+            <option value="">All Projects</option>
+            <option ng-repeat="p in projects" value="{{p.id}}">
+              {{ p.projectcode }} - {{ p.projectname }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label">From</label>
+          <input type="date" class="form-control"
+                 ng-model="dateFilter.from">
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label">To</label>
+          <input type="date" class="form-control"
+                 ng-model="dateFilter.to">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reports Table -->
+  <div class="card">
+    <div class="card-body">
+      <h5 class="mb-3">Filtered Reports</h5>
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Type</th>
+              <th>Project</th>
+              <th>Progress</th>
+              <th>Focus / Next</th>
+              <th>Risks</th>
+              <th>Date</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr ng-repeat="r in reports | filter:customReportFilter">
+              <td>{{ r.type }}</td>
+
+              <td>
+                <span ng-repeat="p in projects" ng-if="p.id === r.projectId">
+                  {{ p.projectcode }} - {{ p.projectname }}
+                </span>
+              </td>
+
+              <td class="text-break">
+                {{ r.type === 'EOD' ? r.todaysProgress : r.overallProgressSummary }}
+              </td>
+
+              <td class="text-break">
+                <div ng-if="r.type === 'BOD'">
+                  <strong>Focus:</strong> {{ r.focusForTheDay }}<br>
+                  <strong>Next:</strong> {{ r.whatWillBeNext }}
+                </div>
+                <span ng-if="r.type === 'EOD'">-</span>
+              </td>
+
+              <td class="text-break">{{ r.risksAndIssues }}</td>
+
+              <td>{{ r.timestamp | date:'short' }}</td>
+
+              <td class="text-center">
+                <button class="btn btn-sm btn-primary me-1"
+                        ng-click="edit(r)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-danger mt-1"
+                        ng-click="remove(r.id)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div>

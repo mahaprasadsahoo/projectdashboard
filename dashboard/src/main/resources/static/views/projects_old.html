@@ -1,0 +1,197 @@
+<!-- <div ng-controller="ProjectsController as projCtrl">
+  <h2 class="mb-4">All Projects</h2>
+
+  <div ng-if="projCtrl.error" class="alert alert-danger">
+    {{ projCtrl.error }}
+  </div>
+
+  <table class="table table-striped table-bordered" ng-if="projCtrl.projects.length">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Project Code</th>
+        <th>Project Name</th>
+        <th>Status</th>
+        <th>Description</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>Last Updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="project in projCtrl.projects">
+        <td>{{ project.id }}</td>
+        <td>{{ project.projectcode }}</td>
+        <td>{{ project.projectname }}</td>
+        <td>{{ project.projectstatus }}</td>
+        <td>{{ project.description }}</td>
+        <td>{{ project.create_date | date:'yyyy-MM-dd' }}</td>
+        <td>{{ project.end_date | date:'yyyy-MM-dd' }}</td>
+        <td>{{ project.update_date | date:'yyyy-MM-dd HH:mm' }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div ng-if="!projCtrl.projects.length && !projCtrl.error" class="text-muted">
+    No projects available.
+  </div>
+</div> -->
+
+
+<div ng-controller="ProjectsController as projCtrl">
+  <h2 class="mb-4">All Projects</h2>
+
+  <!-- Error Alert -->
+  <div ng-if="projCtrl.error" class="alert alert-danger">
+    {{ projCtrl.error }}
+  </div>
+
+  <!-- Admin: New Project Button -->
+  <button class="btn btn-primary mb-3" ng-if="projCtrl.isAdmin" ng-click="projCtrl.showNewForm = true">
+    + New Project
+  </button>
+
+  <!-- Admin: New Project Form -->
+  <div ng-if="projCtrl.showNewForm" class="card p-3 mb-4">
+    <h5>Create New Project</h5>
+    <form ng-submit="projCtrl.createProject()">
+      <div class="mb-2">
+        <input type="text" class="form-control" ng-model="projCtrl.newProject.projectname" placeholder="Project Name" required>
+      </div>
+      <div class="mb-2">
+        <input type="text" class="form-control" ng-model="projCtrl.newProject.projectcode" placeholder="Project Code" required>
+      </div>
+      <div class="mb-2">
+        <textarea class="form-control" ng-model="projCtrl.newProject.description" placeholder="Description"></textarea>
+      </div>
+      <div class="mb-2">
+        <input type="text" class="form-control" ng-model="projCtrl.newProject.projectstatus" placeholder="Status">
+      </div>
+      
+      <div class="mb-2">
+		  <label for="start_date">Start Date</label>
+		  <input type="date" id="start_date" class="form-control"
+		         ng-model="projCtrl.newProject.create_date"
+		         placeholder="Start Date" required>
+	  </div>
+      <!-- <div class="mb-2">
+        <input type="date" class="form-control" ng-model="projCtrl.newProject.start_date" placeholder="Start Date">
+      </div> -->
+      <button type="submit" class="btn btn-success me-2">Create</button>
+      <button type="button" class="btn btn-secondary" ng-click="projCtrl.showNewForm = false">Cancel</button>
+    </form>
+  </div>
+
+  <!-- Project Table -->
+  <table class="table table-striped table-bordered" ng-if="projCtrl.projects.length">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Project Code</th>
+        <th>Project Name</th>
+        <th>Status</th>
+        <th>Description</th>
+        <th>Start Date</th>
+        <th>End Date</th>
+        <th>Last Updated</th>
+        <th ng-if="projCtrl.isAdmin">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="project in projCtrl.projects">
+        <td>{{ project.id }}</td>
+        <td>{{ project.projectcode }}</td>
+        <td>{{ project.projectname }}</td>
+        <td>{{ project.projectstatus }}</td>
+        <td>{{ project.description }}</td>
+        <td>{{ project.create_date | date:'yyyy-MM-dd' }}</td>
+        <td>{{ project.end_date | date:'yyyy-MM-dd' }}</td>
+        <td>{{ project.update_date | date:'yyyy-MM-dd HH:mm' }}</td>
+        <td ng-if="projCtrl.isAdmin">
+		  <button class="btn btn-primary" ng-click="projCtrl.openEditModal()">Edit Project</button>
+		
+         <!--  <button class="btn btn-sm btn-warning me-1" ng-click="projCtrl.editProject(project.id)">Edit</button>
+           --><button class="btn btn-sm btn-danger" ng-click="projCtrl.deleteProject(project.id)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- No data -->
+  <div ng-if="!projCtrl.projects.length && !projCtrl.error" class="text-muted">
+    No projects available.
+  </div>
+
+  <!-- Admin: Edit Modal -->
+  
+  <!-- Modal -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content p-3">
+        <h5>Edit Project</h5>
+        <form ng-submit="projCtrl.updateProject()">
+          <div class="mb-2">
+            <input type="text" class="form-control" ng-model="projCtrl.editingProject.projectname" placeholder="Project Name" required>
+          </div>
+          <div class="mb-2">
+            <input type="text" class="form-control" ng-model="projCtrl.editingProject.projectcode" placeholder="Project Code" required>
+          </div>
+          <div class="mb-2">
+            <textarea class="form-control" ng-model="projCtrl.editingProject.description" placeholder="Description"></textarea>
+          </div>
+          <div class="mb-2">
+            <input type="text" class="form-control" ng-model="projCtrl.editingProject.projectstatus" placeholder="Status">
+          </div>
+          <div class="mb-2">
+            <input type="date" class="form-control" ng-model="projCtrl.newProject.create_date" placeholder="Start Date">
+          </div>
+          <div class="mb-2">
+            <input type="date" class="form-control" ng-model="projCtrl.editingProject.end_date" placeholder="End Date">
+          </div>
+          
+          <button type="submit" class="btn btn-success me-2">Update</button>
+          <button type="button" class="btn btn-secondary" ng-click="projCtrl.showEditModal = false">Cancel</button>
+        
+          
+          
+          
+          </form>
+      </div>
+    </div>
+  </div>
+  
+<!-- <div class="modal" tabindex="-1" ng-show="projCtrl.showEditModal"> -->
+<!-- <<div id="editModal" class="modal fade" tabindex="-1" role="dialog">
+  
+	<script type="text/javascript">alert("ok");</script>
+    <div class="modal-dialog">
+      <div class="modal-content p-3">
+        <h5>Edit Project</h5>
+        <form ng-submit="projCtrl.updateProject()">
+          <div class="mb-2">
+            <input type="text" class="form-control" ng-model="projCtrl.editingProject.projectname" placeholder="Project Name" required>
+          </div>
+          <div class="mb-2">
+            <input type="text" class="form-control" ng-model="projCtrl.editingProject.projectcode" placeholder="Project Code" required>
+          </div>
+          <div class="mb-2">
+            <textarea class="form-control" ng-model="projCtrl.editingProject.description" placeholder="Description"></textarea>
+          </div>
+          <div class="mb-2">
+            <input type="text" class="form-control" ng-model="projCtrl.editingProject.projectstatus" placeholder="Status">
+          </div>
+          <div class="mb-2">
+            <input type="date" class="form-control" ng-model="projCtrl.newProject.create_date" placeholder="Start Date">
+          </div>
+          <div class="mb-2">
+            <input type="date" class="form-control" ng-model="projCtrl.editingProject.end_date" placeholder="End Date">
+          </div>
+          
+          <button type="submit" class="btn btn-success me-2">Update</button>
+          <button type="button" class="btn btn-secondary" ng-click="projCtrl.showEditModal = false">Cancel</button>
+        </form>
+      </div>
+    </div>
+ </div> 
+ -->
+</div>
